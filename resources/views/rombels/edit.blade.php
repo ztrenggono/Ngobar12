@@ -1,9 +1,9 @@
-@extends('layout')
+@extends('layouts.app')
 
 @section('content')
 
-<div class="card mt-5">
-  <h2 class="card-header">Edit Data Murid</h2>
+<div class="card mt-3">
+  <h2 class="card-header">Edit Data Rombel</h2>
   <div class="card-body">
 
     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
@@ -14,13 +14,7 @@
         @csrf
         @method('PUT')
 
-        <div class="mb-3">
-            <label for="inputRombel" class="form-label"><strong>Rombel:</strong></label>
-            <input type="text" name="rombel" class="form-control @error('rombel') is-invalid @enderror" id="inputRombel" placeholder="Rombel">
-            @error('rombel')
-                <div class="form-text text-danger">{{ $message }}</div>
-            @enderror
-        </div>
+        @include('rombels._form', ['rombel' => $rombel])
 
         <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i>Update</button>
     </form>

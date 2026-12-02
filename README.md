@@ -1,9 +1,32 @@
 # Ngobar12
 
-Cuman project laravel sederhana untuk belajar laravel 12 dari sekolahku. EZ.
+Project Laravel 12 sederhana untuk belajar CRUD data Murid, Rombel, dan Rayon.
 
-Btw, terdapat bug tidak muncul halaman /murids karena pada web.php tidak ada Link untuk mengambil Controllers/MuridController. Terima kasih. Kodenya seperti berikut kalo gak tau:
+## Setup
 
 ```bash
-use App\Http\Controllers\MuridController;
+composer install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+```
+
+`--seed` dipakai untuk mengisi daftar rayon awal dari `database/seeders/RayonSeeder.php`.
+
+Atau lewat satu perintah:
+
+```bash
+composer setup
+```
+
+## Menjalankan
+
+```bash
+php artisan serve
+```
+
+## Test
+
+```bash
+php artisan test
 ```

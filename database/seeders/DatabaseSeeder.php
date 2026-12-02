@@ -6,16 +6,14 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
+// Seeder utama: ngisi data awal, yaitu daftar rayon sama satu user contoh.
 class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(RayonSeeder::class);
 
         User::factory()->create([
             'name' => 'Test User',

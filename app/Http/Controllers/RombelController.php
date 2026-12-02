@@ -2,73 +2,67 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Rombel;
-use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-use Illuminate\View\View;
-use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\RombelStoreRequest;
 use App\Http\Requests\RombelUpdateRequest;
+use App\Models\Rombel;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
+// Ngatur CRUD rombel; rombel yang masih dipakai murid nggak boleh dihapus.
 class RombelController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    private const PER_PAGE = 5;
+
+    public function index(): View
     {
-        $rombels = Rombel::latest()->paginate(5);
-        return view('rombels.index', compact('rombels'))->with('i', (request()->input('page', 1) - 1) * 5);
+        $rombels = Rombel::withCount('murids')->orderBy('id')->paginate(self::PER_PAGE);
+
+        return view('rombels.index', compact('rombels'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(): View
     {
         return view('rombels.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(RombelStoreRequest $request): RedirectResponse
     {
         Rombel::create($request->validated());
 
-        return redirect()->route('rombels.index')->with('success', 'Data Rombel berhasil ditambahkan.');
+        $lastPage = max(1, (int) ceil(Rombel::count() / self::PER_PAGE));
+
+        return redirect()->route('rombels.index', ['page' => $lastPage])
+            ->with('success', 'Data Rombel berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Rombel $rombel)
+    public function show(Rombel $rombel): View
     {
         return view('rombels.show', compact('rombel'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Rombel $rombel)
+    public function edit(Rombel $rombel): View
     {
         return view('rombels.edit', compact('rombel'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Rombel $rombel)
+    public function update(RombelUpdateRequest $request, Rombel $rombel): RedirectResponse
     {
-        return redirect()->route('rombels.index')->with('success', 'Data Rombel berhasil diupdate.');
+        $rombel->update($request->validated());
+
+        return redirect()->route('rombels.index')->with('success', 'Data Rombel berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Rombel $rombel)
+    public function destroy(Rombel $rombel): RedirectResponse
     {
+        $jumlahMurid = $rombel->murids()->count();
+
+        if ($jumlahMurid > 0) {
+            return redirect()->route('rombels.index')
+                ->with('error', "Rombel \"{$rombel->rombel}\" tidak bisa dihapus karena masih dipakai oleh {$jumlahMurid} murid.");
+        }
+
         $rombel->delete();
+
         return redirect()->route('rombels.index')->with('success', 'Data Rombel berhasil dihapus.');
     }
 }
